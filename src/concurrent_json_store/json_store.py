@@ -29,10 +29,12 @@ Saving never writes directly to the target file:
    ``os.replace()``.
 
 This guarantees that a reader or a crashed process only ever sees the old
-complete document or the new complete document, never a truncated one. On any
-failure the temporary file is removed, so no residue is left behind.
+complete document or the new complete document, never a truncated one. On handled
+failures, temporary file cleanup is attempted. A process killed before
+replacement can leave an unreferenced temporary file.
 """
 
+from contextlib import contextmanager
 import copy
 import json
 import os
@@ -55,6 +57,20 @@ class JsonStore:
     def __init__(self, path):
         self.path = path
         self._lock = threading.RLock()
+        self._mutating = False
+
+    @contextmanager
+    def _mutation(self):
+        # RLock permits reads from callbacks. A nested write would publish a
+        # change that the outer read-modify-write can silently replace.
+        with self._lock:
+            if self._mutating:
+                raise RuntimeError("nested writes on the same JsonStore are not allowed")
+            self._mutating = True
+            try:
+                yield
+            finally:
+                self._mutating = False
 
     # -- internals ---------------------------------------------------------
 
@@ -101,13 +117,13 @@ class JsonStore:
             return data.get(key, default)
 
     def set(self, key, value):
-        with self._lock:
+        with self._mutation():
             data = self._load()
             data[key] = value
             self._save(data)
 
     def delete(self, key):
-        with self._lock:
+        with self._mutation():
             data = self._load()
             if key in data:
                 del data[key]
@@ -123,9 +139,10 @@ class JsonStore:
         interleave. If ``updater`` raises, nothing is written and the
         exception propagates to the caller.
 
+        The callback may read this instance. Nested writes raise RuntimeError.
         Returns the new value.
         """
-        with self._lock:
+        with self._mutation():
             data = self._load()
             current = data.get(key, default)
             new_value = updater(current)

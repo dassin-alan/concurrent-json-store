@@ -1,5 +1,7 @@
 # Concurrent JSON Store
 
+[嵌套写入、同步失败与进程退出](docs/engineering.md) · [CI](https://github.com/dassin-alan/concurrent-json-store/actions/workflows/ci.yml)
+
 [English](README.md)
 
 在多个线程之间共享一个 JsonStore 实例。CounterService 把读取、增量计算和保存放在同一临界区。
