@@ -1,5 +1,7 @@
 # Concurrent JSON Store
 
+[What survives a failed write?](docs/engineering.md) · [CI](https://github.com/dassin-alan/concurrent-json-store/actions/workflows/ci.yml)
+
 [简体中文](README.zh-CN.md)
 
 Share a JSON file across threads through one JsonStore. CounterService increments an integer with one locked read, update and save.
