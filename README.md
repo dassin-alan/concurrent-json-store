@@ -24,3 +24,7 @@ The basic example saves 10 visits and reads them with a new instance. The thread
 [Consistency](docs/consistency.md) · [Failure recovery](docs/failure-recovery.md)
 
 The implementation is in src/, runnable examples are in examples/, and tests/ holds the regression suite. This snapshot packages a local engineering benchmark with its fixes. The original package metadata declares MIT and credits Benchmark. No additional license is assigned here.
+
+## Where does the lock stop?
+
+After installation run `python examples/lock_scope.py`. The expected output is `(1, [1, 2], 2)`. Two successful replacements can still leave a count of one when both decisions used zero. Two threads using a single shared store with CounterService return distinct receipts and persist two. A separate get followed by set has the same lost-update risk even on one instance. Every mutation rewrites the whole document and holds the lock during the update. Use a transactional database for independent writers, cross-process coordination, frequent updates to large documents or multi-record transactions.

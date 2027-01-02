@@ -24,3 +24,5 @@ python -m unittest discover -v
 [Consistency](docs/consistency.md) · [Failure recovery](docs/failure-recovery.md)
 
 src/ 包含实现，examples/ 提供可执行示例，tests/ 保存回归测试。此快照整理自本地工程基准与修复代码。原包元数据保留 Benchmark 署名和 MIT 声明。本次未新增许可。
+
+运行 `python examples/lock_scope.py`，比较先读再写丢失一次递增与共享实例原子更新的差异。跨进程写入需要额外协调。
